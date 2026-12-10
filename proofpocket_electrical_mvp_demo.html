@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ProofPocket — Electrical Edition</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e6eaf0;--bg:#f4f6fa;--navy:#101827;--blue:#2563eb;--green:#087f5b;--amber:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.5px}.brand span{color:#7fb0ff}.tag{font-size:11px;color:#c6d2e3;margin-top:2px}
+.demo{font-size:11px;border:1px solid #536174;border-radius:99px;padding:5px 9px;color:#dce7f6;white-space:nowrap}
+main{max-width:980px;margin:24px auto;padding:0 16px 50px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}.welcome h1{font-size:25px;margin:0 0 3px;letter-spacing:-.7px}.muted{color:var(--muted)}
+button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#eef2f8;color:#243149;border:1px solid var(--line)}button.danger{background:#fff1f0;color:#b42318}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:14px}.stat{padding:15px}.stat strong{font-size:24px;display:block}.stat small{color:var(--muted)}
+.panel{padding:18px;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:7px;margin:16px 0}.tab{background:#e9edf5;color:#344054}.tab.active{background:var(--navy);color:#fff}
+.item{padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.item:first-of-type{border-top:0}.item h3{margin:0 0 4px;font-size:15px}.item p{margin:0;color:var(--muted);font-size:13px}
+.pill{font-size:11px;font-weight:700;padding:5px 8px;border-radius:99px;background:#eef2f8;color:#475467;white-space:nowrap}.pill.pending{background:#fff4d6;color:var(--amber)}.pill.approved{background:#dcfce7;color:var(--green)}.pill.draft{background:#edf2ff;color:#344db3}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:12px;font-weight:700;color:#475467;margin-bottom:5px}input,textarea,select{width:100%;border:1px solid #d0d5dd;border-radius:9px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}textarea{min-height:90px;resize:vertical}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.hidden{display:none!important}.empty{text-align:center;padding:28px;color:var(--muted)}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;border-radius:11px;padding:12px;color:#1e40af;font-size:13px;margin-bottom:14px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail{background:#f8fafc;border-radius:9px;padding:11px}.detail small{display:block;color:var(--muted);font-size:11px}.detail strong{display:block;margin-top:3px;overflow-wrap:anywhere}
+footer{text-align:center;color:#7b8494;font-size:11px;padding:18px}
+@media(max-width:620px){.welcome{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:20px}form{grid-template-columns:1fr}.full{grid-column:auto}.item{align-items:flex-start}.detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Proof<span>Pocket</span></div><div class="tag">Extra Work Protection · Electrical Edition</div></div><div class="demo">MVP DEMO</div></header>
+<main>
+  <section id="dashboard">
+    <div class="welcome"><div><h1>Job protection, made simple.</h1><div class="muted">Document extra work before it turns into an unpaid dispute.</div></div><button onclick="show('new')">＋ New extra-work record</button></div>
+    <div class="stats">
+      <div class="stat"><strong id="countAll">0</strong><small>Records created</small></div>
+      <div class="stat"><strong id="countPending">0</strong><small>Awaiting approval</small></div>
+      <div class="stat"><strong id="countApproved">0</strong><small>Approved records</small></div>
+    </div>
+    <div class="panel"><h2>Recent extra-work records</h2><div id="records"></div></div>
+    <div class="notice"><strong>Built around one rule:</strong> record the requested scope and price separately. A note that someone requested work is not the same as proof they approved the price.</div>
+  </section>
+  <section id="new" class="hidden">
+    <div class="welcome"><div><h1>New extra-work record</h1><div class="muted">Capture the request, scope, and proposed price.</div></div><button class="secondary" onclick="show('dashboard')">← Back</button></div>
+    <div class="panel">
+      <form id="recordForm">
+        <div><label>Job / project name *</label><input name="job" required placeholder="e.g. Smith residence — panel upgrade"></div>
+        <div><label>Customer / general contractor *</label><input name="customer" required placeholder="Name or company"></div>
+        <div><label>Job location</label><input name="location" placeholder="Address or project location"></div>
+        <div><label>Requested by *</label><input name="requestedBy" required placeholder="Who asked for the extra work?"></div>
+        <div class="full"><label>Additional work requested *</label><textarea name="scope" required placeholder="Describe exactly what is outside the original scope..."></textarea></div>
+        <div><label>Proposed additional price ($) *</label><input name="price" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+        <div><label>Request date</label><input name="date" type="date" id="requestDate"></div>
+        <div class="full"><label>Evidence notes</label><textarea name="notes" placeholder="Existing conditions, conversations, measurements, materials, etc."></textarea></div>
+        <div class="full"><label>Photos (prototype preview only)</label><input name="photos" type="file" accept="image/*" multiple><div class="muted" style="font-size:11px;margin-top:5px">This demo does not upload or permanently store photos. Secure photo storage will be connected in the next build phase.</div></div>
+        <div class="full notice">Next step in the product: send the customer/GC a private link to review the exact scope and proposed price, then record their decision and timestamp.</div>
+        <div class="full actions"><button type="submit">Save record</button><button type="button" class="secondary" onclick="show('dashboard')">Cancel</button></div>
+      </form>
+    </div>
+  </section>
+  <section id="recordView" class="hidden">
+    <div class="welcome"><div><h1 id="viewTitle">Record</h1><div class="muted">Extra-work documentation</div></div><button class="secondary" onclick="show('dashboard')">← Back to records</button></div>
+    <div class="panel" id="viewContent"></div>
+  </section>
+</main>
+<footer>ProofPocket MVP concept · Demo data stays in this browser only · Not a legal guarantee or substitute for a signed contract.</footer>
+<script>
+const KEY='proofpocket_electrical_demo_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=s=>document.querySelector(s);
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function show(id){['dashboard','new','recordView'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));if(id==='dashboard')render();window.scrollTo(0,0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n)||0)}
+function render(){
+ $('#countAll').textContent=records.length;
+ $('#countPending').textContent=records.filter(r=>r.status==='Pending').length;
+ $('#countApproved').textContent=records.filter(r=>r.status==='Approved').length;
+ const box=$('#records');
+ if(!records.length){box.innerHTML='<div class="empty">No records yet.<br>Create your first extra-work record to see it here.</div>';return}
+ box.innerHTML=[...records].reverse().map(r=>`<div class="item"><div><h3>${esc(r.job)}</h3><p>${esc(r.customer)} · ${esc(r.date||'No date')} · ${money(r.price)}</p></div><div style="display:flex;gap:7px;align-items:center"><span class="pill ${r.status.toLowerCase()}">${r.status}</span><button class="secondary" onclick="view('${r.id}')">Open</button></div></div>`).join('');
+}
+$('#recordForm').addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(e.target);
+ const r={id:Date.now().toString(),job:f.get('job'),customer:f.get('customer'),location:f.get('location'),requestedBy:f.get('requestedBy'),scope:f.get('scope'),price:f.get('price'),date:f.get('date'),notes:f.get('notes'),status:'Pending',created:new Date().toISOString()};
+ records.push(r);persist();e.target.reset();show('dashboard');view(r.id);
+});
+function view(id){
+ const r=records.find(x=>x.id===id);if(!r)return;
+ $('#viewTitle').textContent=r.job;
+ $('#viewContent').innerHTML=`<div class="toolbar"><span class="pill ${r.status.toLowerCase()}">${r.status}</span><button class="secondary" onclick="printRecord('${r.id}')">Print / save PDF</button></div>
+ <div class="detail-grid">
+ <div class="detail"><small>Customer / GC</small><strong>${esc(r.customer)}</strong></div>
+ <div class="detail"><small>Requested by</small><strong>${esc(r.requestedBy)}</strong></div>
+ <div class="detail"><small>Proposed additional price</small><strong>${money(r.price)}</strong></div>
+ <div class="detail"><small>Request date</small><strong>${esc(r.date||'Not provided')}</strong></div>
+ <div class="detail"><small>Job location</small><strong>${esc(r.location||'Not provided')}</strong></div>
+ <div class="detail"><small>Record created</small><strong>${new Date(r.created).toLocaleString()}</strong></div></div>
+ <h2 style="font-size:15px;margin:18px 0 5px">Additional work requested</h2><p>${esc(r.scope)}</p>
+ <h2 style="font-size:15px;margin:18px 0 5px">Evidence notes</h2><p>${esc(r.notes||'No additional notes.')}</p>
+ <div class="notice" style="margin-top:18px">Demo status only. No customer approval has been collected. The production version will capture the customer's decision on a separate secure review page.</div>
+ <div class="actions"><button onclick="setStatus('${r.id}','Approved')">Mark approved (demo)</button><button class="secondary" onclick="setStatus('${r.id}','Declined')">Mark declined (demo)</button><button class="danger" onclick="deleteRecord('${r.id}')">Delete demo record</button></div>`;
+ show('recordView');
+}
+function setStatus(id,status){const r=records.find(x=>x.id===id);if(r){r.status=status;persist();view(id)}}
+function deleteRecord(id){if(confirm('Delete this demo record?')){records=records.filter(r=>r.id!==id);persist();show('dashboard')}}
+function printRecord(id){
+ const r=records.find(x=>x.id===id);if(!r)return;
+ const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print this report.');return}
+ w.document.write(`<html><head><title>ProofPocket Record</title><style>body{font:14px Arial;padding:35px;color:#172033}h1{font-size:22px}small{color:#667085}.box{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:8px}p{white-space:pre-wrap}</style></head><body><h1>ProofPocket — Extra Work Record</h1><small>Demo report · Created ${new Date(r.created).toLocaleString()}</small><div class="box"><b>Job:</b> ${esc(r.job)}<br><b>Customer / GC:</b> ${esc(r.customer)}<br><b>Location:</b> ${esc(r.location)}<br><b>Requested by:</b> ${esc(r.requestedBy)}<br><b>Request date:</b> ${esc(r.date)}<br><b>Proposed price:</b> ${money(r.price)}<br><b>Demo status:</b> ${esc(r.status)}</div><h3>Additional work requested</h3><p>${esc(r.scope)}</p><h3>Evidence notes</h3><p>${esc(r.notes)}</p><p><small>This demo report is not proof of customer approval or a legal guarantee.</small></p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+}
+$('#requestDate').value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body></html>
